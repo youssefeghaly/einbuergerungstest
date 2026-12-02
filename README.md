@@ -186,6 +186,36 @@ braucht, hängt eine Versionsnummer an die Adresse, etwa `?v=2`.
 Vercel wurde bewusst entfernt: Es hat hier genau dasselbe getan wie GitHub
 Pages, und für eine einzelne statische Seite ist ein Host genug.
 
+## Nach dem Aufräumen weiterarbeiten
+
+Das Verzeichnis ist auf die eigentlichen Inhalte reduziert (rund 34 MB, davon
+etwa 17 MB Git-Historie). Entfernt wurden nur Dinge, die sich wieder herstellen
+lassen:
+
+| Entfernt | Wird wiederhergestellt durch |
+| --- | --- |
+| `node_modules/` | `npm install` |
+| `android/.gradle-home/` (348 MB) | `android/build.sh` – kopiert den Cache einmalig aus dem Toolchain, ~107 MB |
+| `android/build/`, `android/app/build/` | `android/build.sh` |
+| `android/app/src/main/assets/` | `android/build.sh` – kopiert die Web-App bei jedem Build neu hinein |
+
+Damit weiterarbeiten genügt also:
+
+```bash
+npm install                 # nur für den Test
+cd android && ./build.sh    # baut die APK, holt den Cache selbst
+```
+
+**Nicht löschen:** `android/.android/debug.keystore`. Das ist der Schlüssel, mit
+dem die APK signiert wird. Er liegt absichtlich **nicht** im Repository, ist
+aber nötig, damit ein neuer Build die bereits installierte App aktualisieren
+kann statt sie zu ersetzen. Wer ihn verliert, muss die App einmal deinstallieren,
+bevor die nächste APK installiert werden kann.
+
+Alle Inhalte – Fragen, Bilder, Antwortschlüssel, Prüfbericht und die letzte APK –
+stecken in Git und kommen mit einem `git clone` vollständig zurück; die
+Werkzeuge unter `tools/` erzeugen daraus alles neu.
+
 ## Grenzen
 
 Der amtliche Katalog enthält **keinen Lösungsschlüssel**. Die richtigen Antworten
